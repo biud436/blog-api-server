@@ -9,6 +9,7 @@ export class DeletePostException extends HttpException {
         super(
             '포스트를 삭제하는데 실패했습니다.',
             HttpStatus.INTERNAL_SERVER_ERROR,
+            { errorCode: 'POST_DELETE_FAILED' },
         );
     }
 }

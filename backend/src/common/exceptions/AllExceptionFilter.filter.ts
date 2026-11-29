@@ -25,6 +25,8 @@ export class AllExceptionFilter implements ExceptionFilter {
             statusCode: status,
             message: exception.message ?? 'Internal Server Error',
             error: exception.name ?? 'Internal Server Error',
+            // v12: 예외에 errorCode 가 지정된 경우에만 응답에 포함한다.
+            ...(exception.errorCode && { errorCode: exception.errorCode }),
         });
     }
 }
