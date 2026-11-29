@@ -13,7 +13,7 @@
         }
     },
     "compilerOptions": {
-        "type": "webpack",
-        "deleteOutDir": true
+        "deleteOutDir": true,
+        "builder": "tsc"
     }
 }

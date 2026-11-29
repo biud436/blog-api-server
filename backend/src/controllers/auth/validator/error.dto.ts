@@ -6,6 +6,8 @@ export const BLOG_ERROR_MESSAGE = {
 
 export class LoginAuthorizationException extends UnauthorizedException {
   constructor() {
-    super(BLOG_ERROR_MESSAGE.IS_NOT_AUTHORIZED);
+    super(BLOG_ERROR_MESSAGE.IS_NOT_AUTHORIZED, {
+      errorCode: 'AUTH_NOT_AUTHORIZED',
+    });
   }
 }

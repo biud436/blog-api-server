@@ -1,4 +1,4 @@
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/badge/nest-11.0.5-red?logo=nestjs" alt="NPM Version" /></a>
+<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/badge/nest-12.6.3-red?logo=nestjs" alt="NPM Version" /></a>
 
 # Introduction
 
@@ -212,13 +212,35 @@ The posts are the main feature of this blog service. The posts can be created, u
 
 # Upgrade modules
 
-To upgrade the `@nestjs/*` version, you have to do the following.
+The backend runs on NestJS 12. Its packages are ESM-only, and this CommonJS app loads them through `require(esm)`, so the following versions are required.
+
+| Tool       | Version                                   |
+| ---------- | ----------------------------------------- |
+| Node.js    | 24.9 or later (Dockerfile uses 24.22.3)   |
+| TypeScript | 6.x                                       |
+| Jest       | 30.x, run with `--experimental-vm-modules` |
+| Yarn       | 4.x (Plug'n'Play)                         |
+
+To upgrade the `@nestjs/*` packages within the current major, run the following in the `backend` directory.
 
 ```bash
-yarn upgrade --pattern @nestjs --latest
+yarn up '@nestjs/*'
+```
+
+For a new major version, preview the changes first and read the [migration guide](https://docs.nestjs.com/migration-guide).
+
+```bash
+yarn nest upgrade --dry-run
 ```
 
 Note that some features may be `deprecated` due to dependencies update.
+
+## NestJS 12 features in use
+
+- **Explicit Express adapter**: `NestFactory.create` receives `new ExpressAdapter()`, because the default adapter changes in v13.
+- **Route resolution**: `routeResolutionStrategy: 'specificity'` matches `/posts/search` before `/posts/:id` regardless of declaration order, and `routeConflictPolicy` stops the boot when the same route is registered twice.
+- **Graceful shutdown**: `enableShutdownHooks()` runs `onModuleDestroy` on `SIGTERM`, and the Express adapter finishes in-flight requests before exiting.
+- **Error codes**: domain exceptions carry a stable `errorCode` (for example `POST_NOT_PUBLIC`) that is added to the error response body.
 
 ## Upgrade frontend submodule
 

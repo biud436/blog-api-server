@@ -2,7 +2,10 @@
 import { ClassSerializerInterceptor, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory, Reflector } from '@nestjs/core';
-import { NestExpressApplication } from '@nestjs/platform-express';
+import {
+  ExpressAdapter,
+  NestExpressApplication,
+} from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { ServerLog } from './common/libs/logger/ServerLog';
@@ -93,11 +96,22 @@ export class NestBootstrapApplication extends EventEmitter {
 
     this._application = await NestFactory.create<NestExpressApplication>(
       AppModule,
+      // v13 부터 기본 어댑터가 NodeAdapter 로 바뀌므로 Express 를 명시한다.
+      new ExpressAdapter(),
       {
         ...winstonLogger,
         logger: new Logger(), // chalk 버그 방지
+        // v12: 선언 순서가 아니라 구체적인 경로(/posts/search)를 /posts/:id 보다 먼저 매칭한다.
+        routeResolutionStrategy: 'specificity',
+        // v12: 같은 메서드·경로가 두 번 등록되면 부팅을 중단한다.
+        // 가려짐(shadow)은 specificity 전략이 해소하므로 검사하지 않는다.
+        routeConflictPolicy: { duplicate: 'error', shadow: 'off' },
       },
     );
+
+    // SIGTERM 수신 시 onModuleDestroy(예: Redis 연결 종료)를 실행하고,
+    // v12 Express 어댑터가 처리 중인 요청을 마저 응답한 뒤 종료하도록 한다.
+    this._application.enableShutdownHooks();
 
     // Nest.js v8 버전에서는 "ConfigService"라고 하면 오류가 나니 다음과 같이 해야 한다.
     NestBootstrapApplication.CONFIG = <ConfigService>(
