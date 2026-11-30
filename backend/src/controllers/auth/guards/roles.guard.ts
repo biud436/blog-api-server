@@ -6,7 +6,6 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Role } from 'src/common/decorators/authorization/role.enum';
 import { ROLES_KEY } from 'src/common/decorators/authorization/roles.decorator';
